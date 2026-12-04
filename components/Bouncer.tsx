@@ -14,18 +14,6 @@ type Burger = {
   lastHitY: number;
 };
 
-type Particle = {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  rot: number;
-  vr: number;
-  life: number; // seconds remaining
-  size: number;
-  hue: number;
-};
-
 const MAX_BURGERS = 12;
 const TRAIL_LENGTH = 7;
 const TRAIL_EVERY = 0.045; // seconds between trail samples
@@ -68,7 +56,6 @@ export default function Bouncer({ src }: { src: string }) {
     };
 
     const burgers: Burger[] = [];
-    const particles: Particle[] = [];
 
     const spawn = (x?: number, y?: number) => {
       const size = Math.round(
@@ -106,7 +93,7 @@ export default function Bouncer({ src }: { src: string }) {
     };
     showCount();
 
-    const celebrate = (b: Burger) => {
+    const countCorner = () => {
       corners += 1;
       try {
         localStorage.setItem(STORAGE_KEY, String(corners));
@@ -114,24 +101,6 @@ export default function Bouncer({ src }: { src: string }) {
         /* ignore */
       }
       showCount();
-      const cx = b.x + b.size / 2;
-      const cy = b.y + b.size / 2;
-      const count = reduceMotion ? 8 : 28;
-      for (let i = 0; i < count; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const s = 120 + Math.random() * 320;
-        particles.push({
-          x: cx,
-          y: cy,
-          vx: Math.cos(a) * s,
-          vy: Math.sin(a) * s - 120,
-          rot: Math.random() * Math.PI * 2,
-          vr: (Math.random() - 0.5) * 10,
-          life: 1.4 + Math.random() * 0.8,
-          size: 14 + Math.random() * 22,
-          hue: Math.floor(Math.random() * 360),
-        });
-      }
     };
 
     const drawBurger = (
@@ -141,14 +110,12 @@ export default function Bouncer({ src }: { src: string }) {
       hue: number,
       alpha: number,
       squashX = 1,
-      squashY = 1,
-      rot = 0
+      squashY = 1
     ) => {
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.filter = hue ? `hue-rotate(${hue}deg)` : "none";
       ctx.translate(x + size / 2, y + size / 2);
-      if (rot) ctx.rotate(rot);
       ctx.scale(squashX, squashY);
       ctx.drawImage(img, -size / 2, -size / 2, size, size);
       ctx.restore();
@@ -196,7 +163,7 @@ export default function Bouncer({ src }: { src: string }) {
             Math.abs(b.lastHitX - b.lastHitY) <= CORNER_WINDOW
           ) {
             b.lastHitX = b.lastHitY = -1;
-            celebrate(b);
+            countCorner();
           }
         }
         b.squash = Math.max(0, b.squash - dt * 6);
@@ -218,28 +185,6 @@ export default function Bouncer({ src }: { src: string }) {
         for (const b of burgers) {
           const s = b.squash * 0.14;
           drawBurger(b.x, b.y, b.size, b.hue, 0.9, 1 + s, 1 - s);
-        }
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i];
-          p.life -= dt;
-          if (p.life <= 0) {
-            particles.splice(i, 1);
-            continue;
-          }
-          p.vy += 520 * dt;
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-          p.rot += p.vr * dt;
-          drawBurger(
-            p.x - p.size / 2,
-            p.y - p.size / 2,
-            p.size,
-            p.hue,
-            Math.min(1, p.life),
-            1,
-            1,
-            p.rot
-          );
         }
       }
 
