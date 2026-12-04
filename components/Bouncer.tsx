@@ -35,7 +35,6 @@ const STORAGE_KEY = "hamburger.pizza:corners";
 export default function Bouncer({ src }: { src: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
-  const bannerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -107,7 +106,6 @@ export default function Bouncer({ src }: { src: string }) {
     };
     showCount();
 
-    let bannerTimer: number | undefined;
     const celebrate = (b: Burger) => {
       corners += 1;
       try {
@@ -133,17 +131,6 @@ export default function Bouncer({ src }: { src: string }) {
           size: 14 + Math.random() * 22,
           hue: Math.floor(Math.random() * 360),
         });
-      }
-      const banner = bannerRef.current;
-      if (banner) {
-        banner.classList.remove(styles.bannerShow);
-        void banner.offsetWidth; // restart the CSS animation
-        banner.classList.add(styles.bannerShow);
-        window.clearTimeout(bannerTimer);
-        bannerTimer = window.setTimeout(
-          () => banner.classList.remove(styles.bannerShow),
-          2200
-        );
       }
     };
 
@@ -272,7 +259,6 @@ export default function Bouncer({ src }: { src: string }) {
 
     return () => {
       cancelAnimationFrame(raf);
-      window.clearTimeout(bannerTimer);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointerdown", onPointer);
     };
@@ -281,9 +267,6 @@ export default function Bouncer({ src }: { src: string }) {
   return (
     <>
       <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
-      <div ref={bannerRef} className={styles.banner} aria-hidden="true">
-        CORNER!
-      </div>
       <footer className={styles.footer}>
         <span>hamburger.pizza</span>
         <span ref={counterRef} className={styles.counter} />
